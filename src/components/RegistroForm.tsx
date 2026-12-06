@@ -19,10 +19,17 @@ export function RegistroForm({ esLavador }: { esLavador: boolean }) {
   const [error, setError] = useState<string | null>(null);
   const [esperandoConfirmacion, setEsperandoConfirmacion] = useState(false);
   const [cargando, setCargando] = useState(false);
+  const [aceptaTerminos, setAceptaTerminos] = useState(false);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+
+    if (!aceptaTerminos) {
+      setError("Tenés que aceptar los términos y la política de privacidad para crear tu cuenta.");
+      return;
+    }
+
     setCargando(true);
 
     const supabase = createClient();
@@ -119,6 +126,26 @@ export function RegistroForm({ esLavador }: { esLavador: boolean }) {
             className="w-full border rounded-md px-3 py-2"
           />
         </div>
+
+        <label className="flex items-start gap-2 text-sm text-neutral-600">
+          <input
+            type="checkbox"
+            checked={aceptaTerminos}
+            onChange={(e) => setAceptaTerminos(e.target.checked)}
+            className="mt-0.5"
+          />
+          <span>
+            Acepto los{" "}
+            <Link href="/terminos" target="_blank" className="underline">
+              términos y condiciones
+            </Link>{" "}
+            y la{" "}
+            <Link href="/privacidad" target="_blank" className="underline">
+              política de privacidad
+            </Link>
+            .
+          </span>
+        </label>
 
         {error && <p className="text-sm text-red-600">{error}</p>}
 

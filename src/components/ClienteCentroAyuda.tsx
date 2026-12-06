@@ -21,7 +21,7 @@ const PREGUNTAS = [
   },
   {
     q: "¿Cómo hablo con el lavador?",
-    a: "Por ahora coordiná los detalles en el campo de dirección al pedir. El chat dentro de la app está en camino.",
+    a: "Una vez que un lavador toma tu pedido, te aparece un chat dentro del pedido en \"Mis pedidos\". Después de que se confirma el pago, también se habilita un botón para escribirle por WhatsApp.",
   },
 ];
 

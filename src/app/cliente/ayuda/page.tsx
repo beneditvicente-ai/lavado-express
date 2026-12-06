@@ -2,6 +2,7 @@ import { requireRol } from "@/lib/auth";
 import { LogoutButton } from "@/components/LogoutButton";
 import { ClienteCentroAyuda } from "@/components/ClienteCentroAyuda";
 import { ContactoWhatsapp } from "@/components/ContactoWhatsapp";
+import { FooterLegal } from "@/components/FooterLegal";
 
 export default async function AyudaClientePage() {
   await requireRol("cliente");
@@ -15,6 +16,7 @@ export default async function AyudaClientePage() {
 
       <ClienteCentroAyuda />
       <ContactoWhatsapp />
+      <FooterLegal />
     </main>
   );
 }

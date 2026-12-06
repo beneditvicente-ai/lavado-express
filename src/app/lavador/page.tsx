@@ -8,6 +8,7 @@ import { PushNotificationsToggle } from "@/components/PushNotificationsToggle";
 import { ResenasSection } from "@/components/ResenasSection";
 import { CentroAyuda } from "@/components/CentroAyuda";
 import { MenuItemLink } from "@/components/MenuItemLink";
+import { FooterLegal } from "@/components/FooterLegal";
 import { Star, User } from "lucide-react";
 
 export default async function LavadorPage() {
@@ -143,6 +144,8 @@ export default async function LavadorPage() {
       </div>
 
       <CentroAyuda />
+
+      <FooterLegal />
     </main>
   );
 }

@@ -22,8 +22,12 @@ export default function TerminosPage() {
           mostrado antes de pagar es el precio final — no hay cargos ocultos.
         </p>
         <p>
-          Podés cancelar un pedido mientras esté en búsqueda sin costo. Una vez que un lavador está
-          en camino, las cancelaciones se evalúan caso por caso.
+          Podés cancelar un pedido mientras esté en búsqueda, o mientras el lavador aceptó pero
+          todavía no pagaste, sin ningún costo. Una vez pagado el turno: si es programado y
+          cancelás con 24 horas o más de anticipación, el reembolso es completo; con menos
+          anticipación, o si es un pedido express, se descuenta una penalidad del reembolso (por
+          defecto 50%). Si quien cancela es el lavador después de confirmado el pago, el reembolso
+          es siempre completo.
         </p>
         <p>
           Si el servicio no se presta como se acordó, contactanos desde la sección de ayuda de tu
