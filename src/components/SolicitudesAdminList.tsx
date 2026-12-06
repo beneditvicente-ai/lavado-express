@@ -22,6 +22,7 @@ export function SolicitudesAdminList({ solicitudes }: { solicitudes: Solicitud[]
   const router = useRouter();
   const [procesando, setProcesando] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [fotoAmpliada, setFotoAmpliada] = useState<{ url: string; tipo: string } | null>(null);
 
   async function aprobar(id: string) {
     setError(null);
@@ -70,15 +71,22 @@ export function SolicitudesAdminList({ solicitudes }: { solicitudes: Solicitud[]
           {s.fotos.length > 0 && (
             <div className="flex flex-wrap gap-2 pt-1">
               {s.fotos.map((f, i) => (
-                <Image
+                <button
                   key={i}
-                  src={f.url}
-                  alt={f.tipo}
-                  title={f.tipo}
-                  width={56}
-                  height={56}
-                  className="w-14 h-14 object-cover rounded-md border"
-                />
+                  type="button"
+                  onClick={() => setFotoAmpliada(f)}
+                  className="block"
+                  aria-label={`Ampliar foto de ${f.tipo}`}
+                >
+                  <Image
+                    src={f.url}
+                    alt={f.tipo}
+                    title={f.tipo}
+                    width={56}
+                    height={56}
+                    className="w-14 h-14 object-cover rounded-md border hover:opacity-80 transition-opacity"
+                  />
+                </button>
               ))}
             </div>
           )}
@@ -118,6 +126,29 @@ export function SolicitudesAdminList({ solicitudes }: { solicitudes: Solicitud[]
           </div>
         </div>
       ))}
+
+      {fotoAmpliada && (
+        <div
+          onClick={() => setFotoAmpliada(null)}
+          className="fixed inset-0 bg-black/85 z-50 flex items-center justify-center p-4 cursor-zoom-out"
+        >
+          <button
+            onClick={() => setFotoAmpliada(null)}
+            aria-label="Cerrar"
+            className="absolute top-4 right-4 text-white text-3xl leading-none w-10 h-10 flex items-center justify-center"
+          >
+            ×
+          </button>
+          <p className="absolute top-5 left-4 text-white text-sm capitalize">{fotoAmpliada.tipo}</p>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={fotoAmpliada.url}
+            alt={fotoAmpliada.tipo}
+            onClick={(e) => e.stopPropagation()}
+            className="max-w-full max-h-full object-contain rounded-md cursor-default"
+          />
+        </div>
+      )}
     </div>
   );
 }

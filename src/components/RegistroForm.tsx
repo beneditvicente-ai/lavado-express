@@ -10,6 +10,12 @@ import { createClient } from "@/lib/supabase/client";
 // pedirlo estando logueado como cliente (ver /cliente), y lo aprueba
 // el admin. Nadie se autoregistra como admin. `esLavador` solo cambia
 // el mensaje y a donde se manda a la persona despues (no el rol real).
+//
+// La aceptacion de terminos/privacidad NO se pide aca con un checkbox:
+// se le pide como pantalla completa, bloqueante, apenas entra a
+// /cliente por primera vez (ver AceptarPendientes) -- asi es
+// literalmente lo primero que ve, como en cualquier app, en vez de una
+// letra chica mezclada con el formulario de alta.
 export function RegistroForm({ esLavador }: { esLavador: boolean }) {
   const router = useRouter();
   const [nombre, setNombre] = useState("");
@@ -19,17 +25,10 @@ export function RegistroForm({ esLavador }: { esLavador: boolean }) {
   const [error, setError] = useState<string | null>(null);
   const [esperandoConfirmacion, setEsperandoConfirmacion] = useState(false);
   const [cargando, setCargando] = useState(false);
-  const [aceptaTerminos, setAceptaTerminos] = useState(false);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-
-    if (!aceptaTerminos) {
-      setError("Tenés que aceptar los términos y la política de privacidad para crear tu cuenta.");
-      return;
-    }
-
     setCargando(true);
 
     const supabase = createClient();
@@ -39,27 +38,12 @@ export function RegistroForm({ esLavador }: { esLavador: boolean }) {
       options: { data: { nombre, apellido } },
     });
 
+    setCargando(false);
+
     if (error) {
-      setCargando(false);
       setError(error.message);
       return;
     }
-
-    // registramos la aceptacion de los documentos legales justo despues
-    // de crear la cuenta -- via API con service role porque si el
-    // proyecto exige confirmar el mail, todavia no hay sesion acá.
-    if (data.user) {
-      await fetch("/api/legal/aceptar-registro", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ usuarioId: data.user.id }),
-      }).catch(() => {
-        // si falla, no bloqueamos el alta de la cuenta -- el gate de
-        // re-aceptacion en /cliente lo va a volver a pedir igual
-      });
-    }
-
-    setCargando(false);
 
     if (data.session) {
       // no hace falta confirmar email: ya quedo logueado
@@ -141,26 +125,6 @@ export function RegistroForm({ esLavador }: { esLavador: boolean }) {
             className="w-full border rounded-md px-3 py-2"
           />
         </div>
-
-        <label className="flex items-start gap-2 text-sm text-neutral-600">
-          <input
-            type="checkbox"
-            checked={aceptaTerminos}
-            onChange={(e) => setAceptaTerminos(e.target.checked)}
-            className="mt-0.5"
-          />
-          <span>
-            Acepto los{" "}
-            <Link href="/terminos" target="_blank" className="underline">
-              términos y condiciones
-            </Link>{" "}
-            y la{" "}
-            <Link href="/privacidad" target="_blank" className="underline">
-              política de privacidad
-            </Link>
-            .
-          </span>
-        </label>
 
         {error && <p className="text-sm text-red-600">{error}</p>}
 

@@ -9,25 +9,19 @@ export function SolicitudInicialForm() {
   const [bio, setBio] = useState("");
   const [zona, setZona] = useState("");
   const [telefono, setTelefono] = useState("");
-  const [aceptaAcuerdo, setAceptaAcuerdo] = useState(false);
+  const [aliasPago, setAliasPago] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [cargando, setCargando] = useState(false);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-
-    if (!aceptaAcuerdo) {
-      setError("Tenés que aceptar el acuerdo de prestación independiente para postularte.");
-      return;
-    }
-
     setCargando(true);
 
     const res = await fetch("/api/lavador/postularse", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ bio, zona, telefono, aceptaAcuerdoLavador: aceptaAcuerdo }),
+      body: JSON.stringify({ bio, zona, telefono, aliasPago }),
     });
     const data = await res.json();
 
@@ -87,21 +81,28 @@ export function SolicitudInicialForm() {
         </p>
       </div>
 
-      <label className="flex items-start gap-2 text-sm text-neutral-600">
+      <div className="space-y-1">
+        <label className="text-sm font-medium">Alias para que te paguen</label>
         <input
-          type="checkbox"
-          checked={aceptaAcuerdo}
-          onChange={(e) => setAceptaAcuerdo(e.target.checked)}
-          className="mt-0.5"
+          required
+          value={aliasPago}
+          onChange={(e) => setAliasPago(e.target.value)}
+          placeholder="ej: javier.lavados.mp"
+          className="w-full border rounded-md px-3 py-2"
         />
-        <span>
-          Leí y acepto el{" "}
-          <Link href="/legal/lavadores" target="_blank" className="underline">
-            Acuerdo de prestación independiente para lavadores
-          </Link>
-          .
-        </span>
-      </label>
+        <p className="text-xs text-neutral-500">
+          Tu alias, CBU o CVU de Mercado Pago o de tu banco, donde te vamos a transferir lo que te
+          corresponda de cada lavado. Lo podés cambiar después desde &quot;Cobros&quot;.
+        </p>
+      </div>
+
+      <p className="text-xs text-neutral-500">
+        Antes de empezar a recibir pedidos vas a tener que leer y aceptar el{" "}
+        <Link href="/legal/lavadores" target="_blank" className="underline">
+          Acuerdo de prestación independiente para lavadores
+        </Link>
+        .
+      </p>
 
       {error && <p className="text-sm text-red-600">{error}</p>}
 

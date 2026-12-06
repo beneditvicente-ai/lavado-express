@@ -3,18 +3,11 @@ import { requireRol } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { LogoutButton } from "@/components/LogoutButton";
 import { PedirLavadoWizard } from "@/components/PedirLavadoWizard";
-import { AceptarPendientes } from "@/components/AceptarPendientes";
 import { FooterLegal } from "@/components/FooterLegal";
-import { obtenerDocumentosPendientes, DOCUMENTOS_CLIENTE } from "@/lib/legal";
 
 export default async function ClientePage() {
   const usuario = await requireRol("cliente");
   const supabase = await createClient();
-
-  const pendientes = await obtenerDocumentosPendientes(supabase, usuario.id, DOCUMENTOS_CLIENTE);
-  if (pendientes.length > 0) {
-    return <AceptarPendientes pendientes={pendientes} />;
-  }
 
   const [{ data: solicitudPendiente }, { count: activos }, { data: tiposServicio }, { data: zonasDisponibles }] =
     await Promise.all([
