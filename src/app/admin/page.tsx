@@ -4,10 +4,16 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { LogoutButton } from "@/components/LogoutButton";
 import { SolicitudesAdminList } from "@/components/SolicitudesAdminList";
 import { LiquidacionesAdminList } from "@/components/LiquidacionesAdminList";
+import { ComisionTiersForm } from "@/components/ComisionTiersForm";
 
 export default async function AdminPage() {
   const usuario = await requireRol("admin");
   const supabase = await createClient();
+
+  const { data: comisionTiers } = await supabase
+    .from("comision_tiers")
+    .select("id, nombre, lavados_min, rating_min, comision_pct, orden")
+    .order("orden");
 
   const { data: lavadoresActivos } = await supabase
     .from("lavadores")
@@ -118,6 +124,10 @@ export default async function AdminPage() {
         <h1 className="text-2xl font-semibold">Panel admin</h1>
         <LogoutButton />
       </div>
+
+      <section className="space-y-3">
+        <ComisionTiersForm tiersIniciales={comisionTiers ?? []} />
+      </section>
 
       <section className="space-y-3">
         <h2 className="text-lg font-medium">Liquidaciones pendientes</h2>
