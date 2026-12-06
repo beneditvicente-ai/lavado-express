@@ -10,6 +10,7 @@ import { CentroAyuda } from "@/components/CentroAyuda";
 import { MenuItemLink } from "@/components/MenuItemLink";
 import { FooterLegal } from "@/components/FooterLegal";
 import { SeccionLegal } from "@/components/SeccionLegal";
+import { MiComisionCard } from "@/components/MiComisionCard";
 import { DOCUMENTOS_CLIENTE, DOCUMENTOS_LAVADOR } from "@/lib/legal";
 import { Star, User } from "lucide-react";
 
@@ -30,6 +31,7 @@ export default async function LavadorPage() {
     { count: cantidadDisponibilidad },
     { data: fotoPerfil },
     { data: pendientesLiquidar },
+    { data: comisionTiers },
   ] = await Promise.all([
     supabase
       .from("lavadores")
@@ -74,6 +76,7 @@ export default async function LavadorPage() {
       .eq("lavador_id", usuario.id)
       .in("estado", ["completado", "calificado"])
       .eq("liquidado", false),
+    supabase.from("comision_tiers").select("id, nombre, lavados_min, rating_min, comision_pct, orden"),
   ]);
 
   const totalPendienteLiquidar = (pendientesLiquidar ?? []).reduce(
@@ -129,6 +132,12 @@ export default async function LavadorPage() {
         ratingPromedio={lavador?.rating_promedio ?? 0}
         cantidadCalificaciones={lavador?.cantidad_calificaciones ?? 0}
         resenas={resenas ?? []}
+      />
+
+      <MiComisionCard
+        tiers={comisionTiers ?? []}
+        pedidosCompletados={lavador?.pedidos_completados_count ?? 0}
+        ratingPromedio={lavador?.rating_promedio ?? 0}
       />
 
       <div className="space-y-2">

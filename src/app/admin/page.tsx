@@ -5,6 +5,8 @@ import { LogoutButton } from "@/components/LogoutButton";
 import { SolicitudesAdminList } from "@/components/SolicitudesAdminList";
 import { LiquidacionesAdminList } from "@/components/LiquidacionesAdminList";
 import { ComisionTiersForm } from "@/components/ComisionTiersForm";
+import { LavadoresAdminList } from "@/components/LavadoresAdminList";
+import { calcularCategoria } from "@/lib/comision";
 
 export default async function AdminPage() {
   const usuario = await requireRol("admin");
@@ -61,6 +63,65 @@ export default async function AdminPage() {
 
   const admin = createAdminClient();
   const usuarioIds = (solicitudes ?? []).map((s) => s.usuario_id);
+
+  // ========== TODOS LOS LAVADORES (activos e inactivos), con actividad ==========
+  const { data: todosLosLavadores } = await admin
+    .from("lavadores")
+    .select(
+      "id, activo, verificado, rating_promedio, cantidad_calificaciones, pedidos_completados_count, creado_en"
+    )
+    .order("creado_en", { ascending: false });
+
+  const idsTodosLavadores = (todosLosLavadores ?? []).map((l) => l.id);
+
+  const [emailsTodos, { data: nombresTodos }, { data: ultimosPedidos }] = await Promise.all([
+    Promise.all(
+      idsTodosLavadores.map(async (id) => {
+        const { data } = await admin.auth.admin.getUserById(id);
+        return [id, data.user?.email ?? null] as const;
+      })
+    ),
+    idsTodosLavadores.length
+      ? admin.from("usuarios").select("id, nombre, apellido").in("id", idsTodosLavadores)
+      : Promise.resolve({ data: [] as { id: string; nombre: string; apellido: string }[] }),
+    idsTodosLavadores.length
+      ? admin
+          .from("pedidos")
+          .select("lavador_id, creado_en")
+          .in("lavador_id", idsTodosLavadores)
+          .order("creado_en", { ascending: false })
+      : Promise.resolve({ data: [] as { lavador_id: string; creado_en: string }[] }),
+  ]);
+
+  const emailPorLavadorTodos = new Map(emailsTodos);
+  const nombrePorLavadorTodos = new Map((nombresTodos ?? []).map((u) => [u.id, `${u.nombre} ${u.apellido}`]));
+  const ultimaActividadPorLavador = new Map<string, string>();
+  for (const p of ultimosPedidos ?? []) {
+    if (!ultimaActividadPorLavador.has(p.lavador_id)) {
+      ultimaActividadPorLavador.set(p.lavador_id, p.creado_en);
+    }
+  }
+
+  const filasLavadores = (todosLosLavadores ?? []).map((l) => {
+    const categoria = calcularCategoria(
+      comisionTiers ?? [],
+      l.pedidos_completados_count,
+      l.rating_promedio
+    );
+    return {
+      id: l.id,
+      nombre: nombrePorLavadorTodos.get(l.id) ?? "—",
+      email: emailPorLavadorTodos.get(l.id) ?? null,
+      activo: l.activo,
+      verificado: l.verificado,
+      ratingPromedio: l.rating_promedio,
+      cantidadCalificaciones: l.cantidad_calificaciones,
+      pedidosCompletados: l.pedidos_completados_count,
+      categoria: categoria?.nombre ?? "—",
+      comisionPct: categoria?.comision_pct ?? null,
+      ultimaActividad: ultimaActividadPorLavador.get(l.id) ?? null,
+    };
+  });
 
   const [
     emails,
@@ -127,6 +188,11 @@ export default async function AdminPage() {
 
       <section className="space-y-3">
         <ComisionTiersForm tiersIniciales={comisionTiers ?? []} />
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-lg font-medium">Todos los lavadores</h2>
+        <LavadoresAdminList filas={filasLavadores} />
       </section>
 
       <section className="space-y-3">
