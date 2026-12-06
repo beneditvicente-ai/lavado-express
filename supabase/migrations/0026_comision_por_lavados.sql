@@ -11,10 +11,10 @@
 -- ========================================================================
 alter table comision_tiers add column lavados_min int not null default 0;
 
-update comision_tiers set lavados_min = 200 where nombre = 'Oro';
-update comision_tiers set lavados_min = 75  where nombre = 'Plata';
-update comision_tiers set lavados_min = 25  where nombre = 'Bronce';
-update comision_tiers set lavados_min = 0   where nombre = 'Nuevo';
+update comision_tiers set lavados_min = 100, rating_min = 4.7 where nombre = 'Oro';
+update comision_tiers set lavados_min = 50,  rating_min = 4.7 where nombre = 'Plata';
+update comision_tiers set lavados_min = 10,  rating_min = 4.7 where nombre = 'Bronce';
+update comision_tiers set lavados_min = 0                     where nombre = 'Nuevo';
 
 update comision_tiers set comision_pct = 20 where nombre = 'Nuevo';
 
