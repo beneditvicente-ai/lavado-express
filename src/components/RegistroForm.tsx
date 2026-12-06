@@ -39,12 +39,27 @@ export function RegistroForm({ esLavador }: { esLavador: boolean }) {
       options: { data: { nombre, apellido } },
     });
 
-    setCargando(false);
-
     if (error) {
+      setCargando(false);
       setError(error.message);
       return;
     }
+
+    // registramos la aceptacion de los documentos legales justo despues
+    // de crear la cuenta -- via API con service role porque si el
+    // proyecto exige confirmar el mail, todavia no hay sesion acá.
+    if (data.user) {
+      await fetch("/api/legal/aceptar-registro", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ usuarioId: data.user.id }),
+      }).catch(() => {
+        // si falla, no bloqueamos el alta de la cuenta -- el gate de
+        // re-aceptacion en /cliente lo va a volver a pedir igual
+      });
+    }
+
+    setCargando(false);
 
     if (data.session) {
       // no hace falta confirmar email: ya quedo logueado

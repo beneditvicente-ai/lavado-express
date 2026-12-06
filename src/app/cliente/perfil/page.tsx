@@ -3,6 +3,8 @@ import { requireRol } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { LogoutButton } from "@/components/LogoutButton";
 import { PerfilClienteForm } from "@/components/PerfilClienteForm";
+import { SeccionLegal } from "@/components/SeccionLegal";
+import { DOCUMENTOS_CLIENTE } from "@/lib/legal";
 import { LifeBuoy, ClipboardList, Sparkles, LogOut, User } from "lucide-react";
 
 export default async function PerfilClientePage() {
@@ -63,6 +65,8 @@ export default async function PerfilClientePage() {
         telefonoInicial={perfil?.telefono ?? ""}
         email={userAuth.user?.email ?? ""}
       />
+
+      <SeccionLegal usuarioId={usuario.id} documentos={DOCUMENTOS_CLIENTE} />
     </main>
   );
 }

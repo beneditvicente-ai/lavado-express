@@ -3,10 +3,18 @@ import { requireRol } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { LogoutButton } from "@/components/LogoutButton";
 import { PedirLavadoWizard } from "@/components/PedirLavadoWizard";
+import { AceptarPendientes } from "@/components/AceptarPendientes";
+import { FooterLegal } from "@/components/FooterLegal";
+import { obtenerDocumentosPendientes, DOCUMENTOS_CLIENTE } from "@/lib/legal";
 
 export default async function ClientePage() {
   const usuario = await requireRol("cliente");
   const supabase = await createClient();
+
+  const pendientes = await obtenerDocumentosPendientes(supabase, usuario.id, DOCUMENTOS_CLIENTE);
+  if (pendientes.length > 0) {
+    return <AceptarPendientes pendientes={pendientes} />;
+  }
 
   const [{ data: solicitudPendiente }, { count: activos }, { data: tiposServicio }, { data: zonasDisponibles }] =
     await Promise.all([
@@ -75,15 +83,7 @@ export default async function ClientePage() {
         <p className="text-xs text-foreground-muted">
           Tus datos y pagos están protegidos. Procesamos los cobros a través de Mercado Pago.
         </p>
-        <p className="text-xs text-foreground-muted">
-          <Link href="/privacidad" className="underline hover:text-foreground transition-colors duration-200">
-            Política de privacidad
-          </Link>
-          {" · "}
-          <Link href="/terminos" className="underline hover:text-foreground transition-colors duration-200">
-            Términos y condiciones
-          </Link>
-        </p>
+        <FooterLegal />
       </footer>
     </main>
   );

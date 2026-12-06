@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 export function SolicitudInicialForm() {
@@ -8,18 +9,25 @@ export function SolicitudInicialForm() {
   const [bio, setBio] = useState("");
   const [zona, setZona] = useState("");
   const [telefono, setTelefono] = useState("");
+  const [aceptaAcuerdo, setAceptaAcuerdo] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [cargando, setCargando] = useState(false);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+
+    if (!aceptaAcuerdo) {
+      setError("Tenés que aceptar el acuerdo de prestación independiente para postularte.");
+      return;
+    }
+
     setCargando(true);
 
     const res = await fetch("/api/lavador/postularse", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ bio, zona, telefono }),
+      body: JSON.stringify({ bio, zona, telefono, aceptaAcuerdoLavador: aceptaAcuerdo }),
     });
     const data = await res.json();
 
@@ -78,6 +86,22 @@ export function SolicitudInicialForm() {
           (nunca antes).
         </p>
       </div>
+
+      <label className="flex items-start gap-2 text-sm text-neutral-600">
+        <input
+          type="checkbox"
+          checked={aceptaAcuerdo}
+          onChange={(e) => setAceptaAcuerdo(e.target.checked)}
+          className="mt-0.5"
+        />
+        <span>
+          Leí y acepto el{" "}
+          <Link href="/legal/lavadores" target="_blank" className="underline">
+            Acuerdo de prestación independiente para lavadores
+          </Link>
+          .
+        </span>
+      </label>
 
       {error && <p className="text-sm text-red-600">{error}</p>}
 

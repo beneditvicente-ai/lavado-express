@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { DOCUMENTOS_LEGALES } from "@/lib/legal";
 
 // Crea el perfil de lavador YA en el momento de postularse (activo=false,
 // verificado=false: invisible para clientes) para que la persona pueda
@@ -17,13 +18,26 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "No autenticado" }, { status: 401 });
   }
 
-  const { bio, zona, telefono } = await req.json();
+  const { bio, zona, telefono, aceptaAcuerdoLavador } = await req.json();
 
   if (!bio || !zona || !telefono) {
     return NextResponse.json({ error: "Faltan datos" }, { status: 400 });
   }
 
+  if (aceptaAcuerdoLavador !== true) {
+    return NextResponse.json(
+      { error: "Tenés que aceptar el acuerdo de prestación independiente para postularte" },
+      { status: 400 }
+    );
+  }
+
   const admin = createAdminClient();
+
+  await admin.from("aceptaciones_legales").insert({
+    usuario_id: user.id,
+    documento: "terminos_lavador",
+    version: DOCUMENTOS_LEGALES.terminos_lavador.version,
+  });
 
   const { error: errorTelefono } = await admin
     .from("usuarios")

@@ -9,11 +9,25 @@ import { ResenasSection } from "@/components/ResenasSection";
 import { CentroAyuda } from "@/components/CentroAyuda";
 import { MenuItemLink } from "@/components/MenuItemLink";
 import { FooterLegal } from "@/components/FooterLegal";
+import { SeccionLegal } from "@/components/SeccionLegal";
+import { AceptarPendientes } from "@/components/AceptarPendientes";
+import { obtenerDocumentosPendientes, DOCUMENTOS_CLIENTE, DOCUMENTOS_LAVADOR } from "@/lib/legal";
 import { Star, User } from "lucide-react";
+
+const DOCUMENTOS_REQUERIDOS_LAVADOR = [...DOCUMENTOS_CLIENTE, ...DOCUMENTOS_LAVADOR];
 
 export default async function LavadorPage() {
   const usuario = await requireRol("lavador");
   const supabase = await createClient();
+
+  const pendientes = await obtenerDocumentosPendientes(
+    supabase,
+    usuario.id,
+    DOCUMENTOS_REQUERIDOS_LAVADOR
+  );
+  if (pendientes.length > 0) {
+    return <AceptarPendientes pendientes={pendientes} />;
+  }
 
   const [
     { data: lavador },
@@ -48,7 +62,7 @@ export default async function LavadorPage() {
       .select("id", { count: "exact", head: true })
       .eq("lavador_id", usuario.id),
     supabase
-      .from("lavador_servicios")
+      .from("lavador_precios_vehiculo")
       .select("id", { count: "exact", head: true })
       .eq("lavador_id", usuario.id),
     supabase.from("lavador_zonas").select("id", { count: "exact", head: true }).eq("lavador_id", usuario.id),
@@ -129,7 +143,7 @@ export default async function LavadorPage() {
         <MenuItemLink
           href="/lavador/precios"
           label="Precios"
-          resumen={`${cantidadPrecios ?? 0} de 3 servicios cargados`}
+          resumen={`${cantidadPrecios ?? 0} de 3 tipos de vehículo cargados`}
         />
         <MenuItemLink
           href="/lavador/zonas"
@@ -144,6 +158,8 @@ export default async function LavadorPage() {
       </div>
 
       <CentroAyuda />
+
+      <SeccionLegal usuarioId={usuario.id} documentos={DOCUMENTOS_REQUERIDOS_LAVADOR} />
 
       <FooterLegal />
     </main>
