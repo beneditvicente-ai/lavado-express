@@ -3,10 +3,49 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { LogoutButton } from "@/components/LogoutButton";
 import { SolicitudesAdminList } from "@/components/SolicitudesAdminList";
+import { LiquidacionesAdminList } from "@/components/LiquidacionesAdminList";
 
 export default async function AdminPage() {
   const usuario = await requireRol("admin");
   const supabase = await createClient();
+
+  const { data: lavadoresActivos } = await supabase
+    .from("lavadores")
+    .select("id, alias_pago")
+    .eq("activo", true);
+
+  const idsLavadoresActivos = (lavadoresActivos ?? []).map((l) => l.id);
+
+  const [{ data: nombresLavadores }, { data: pedidosPendientes }] = await Promise.all([
+    idsLavadoresActivos.length
+      ? supabase.from("usuarios").select("id, nombre, apellido").in("id", idsLavadoresActivos)
+      : Promise.resolve({ data: [] as { id: string; nombre: string; apellido: string }[] }),
+    idsLavadoresActivos.length
+      ? supabase
+          .from("pedidos")
+          .select("lavador_id, monto_lavador")
+          .in("lavador_id", idsLavadoresActivos)
+          .in("estado", ["completado", "calificado"])
+          .eq("liquidado", false)
+      : Promise.resolve({ data: [] as { lavador_id: string; monto_lavador: number }[] }),
+  ]);
+
+  const nombrePorLavador = new Map((nombresLavadores ?? []).map((u) => [u.id, `${u.nombre} ${u.apellido}`]));
+
+  const pendientePorLavador = new Map<string, number>();
+  for (const p of pedidosPendientes ?? []) {
+    pendientePorLavador.set(
+      p.lavador_id,
+      (pendientePorLavador.get(p.lavador_id) ?? 0) + (p.monto_lavador ?? 0)
+    );
+  }
+
+  const filasLiquidacion = (lavadoresActivos ?? []).map((l) => ({
+    lavadorId: l.id,
+    nombre: nombrePorLavador.get(l.id) ?? "—",
+    aliasPago: l.alias_pago,
+    pendiente: pendientePorLavador.get(l.id) ?? 0,
+  }));
 
   const { data: solicitudes } = await supabase
     .from("solicitudes_lavador")
@@ -79,6 +118,15 @@ export default async function AdminPage() {
         <h1 className="text-2xl font-semibold">Panel admin</h1>
         <LogoutButton />
       </div>
+
+      <section className="space-y-3">
+        <h2 className="text-lg font-medium">Liquidaciones pendientes</h2>
+        <p className="text-sm text-neutral-500">
+          Lo que cada lavador tiene acumulado de lavados ya completados. La transferencia todavía
+          se hace a mano, a su alias — acá solo lo marcás como pagado después de transferirle.
+        </p>
+        <LiquidacionesAdminList filas={filasLiquidacion} />
+      </section>
 
       <section className="space-y-3">
         <h2 className="text-lg font-medium">Postulaciones de lavadores</h2>

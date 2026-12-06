@@ -39,10 +39,11 @@ export default async function LavadorPage() {
     { count: cantidadZonas },
     { count: cantidadDisponibilidad },
     { data: fotoPerfil },
+    { data: pendientesLiquidar },
   ] = await Promise.all([
     supabase
       .from("lavadores")
-      .select("rating_promedio, cantidad_calificaciones, pedidos_completados_count")
+      .select("rating_promedio, cantidad_calificaciones, pedidos_completados_count, alias_pago")
       .eq("id", usuario.id)
       .single(),
     supabase
@@ -77,7 +78,18 @@ export default async function LavadorPage() {
       .eq("tipo", "perfil")
       .limit(1)
       .maybeSingle(),
+    supabase
+      .from("pedidos")
+      .select("monto_lavador")
+      .eq("lavador_id", usuario.id)
+      .in("estado", ["completado", "calificado"])
+      .eq("liquidado", false),
   ]);
+
+  const totalPendienteLiquidar = (pendientesLiquidar ?? []).reduce(
+    (acc, p) => acc + (p.monto_lavador ?? 0),
+    0
+  );
 
   const urlFotoPerfil = fotoPerfil
     ? supabase.storage.from("lavador-fotos").getPublicUrl(fotoPerfil.storage_path).data.publicUrl
@@ -144,6 +156,15 @@ export default async function LavadorPage() {
           href="/lavador/precios"
           label="Precios"
           resumen={`${cantidadPrecios ?? 0} de 3 tipos de vehículo cargados`}
+        />
+        <MenuItemLink
+          href="/lavador/cobros"
+          label="Cobros"
+          resumen={
+            lavador?.alias_pago
+              ? `Pendiente: $${totalPendienteLiquidar.toLocaleString("es-AR")}`
+              : "Cargá tu alias para cobrar"
+          }
         />
         <MenuItemLink
           href="/lavador/zonas"
